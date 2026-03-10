@@ -6,6 +6,7 @@ import GreetingHeader from '@/components/GreetingHeader';
 import DailyChallengeCard from '@/components/DailyChallengeCard';
 import StatsRow from '@/components/StatsRow';
 import DailyTip from '@/components/DailyTip';
+import ChallengesSection from '@/components/ChallengesSection';
 
 export default function HomeScreen() {
   return (
@@ -22,6 +23,8 @@ export default function HomeScreen() {
         <StatsRow />
         <View style={styles.divider} />
         <DailyTip />
+        <View style={styles.divider} />
+        <ChallengesSection />
       </ScrollView>
     </SafeAreaView>
   );
