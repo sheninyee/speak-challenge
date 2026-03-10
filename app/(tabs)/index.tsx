@@ -1,31 +1,47 @@
-import { StyleSheet } from 'react-native';
+import React from 'react';
+import { ScrollView, View, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/Colors';
+import GreetingHeader from '@/components/GreetingHeader';
+import DailyChallengeCard from '@/components/DailyChallengeCard';
+import StatsRow from '@/components/StatsRow';
+import DailyTip from '@/components/DailyTip';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
-
-export default function TabOneScreen() {
+export default function HomeScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
-    </View>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <GreetingHeader name="Alex" />
+        <View style={styles.divider} />
+        <DailyChallengeCard />
+        <View style={styles.divider} />
+        <StatsRow />
+        <View style={styles.divider} />
+        <DailyTip />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: Colors.background,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+  scroll: {
+    flex: 1,
+    backgroundColor: Colors.background,
   },
-  separator: {
-    marginVertical: 30,
+  content: {
+    paddingBottom: 32,
+  },
+  divider: {
     height: 1,
-    width: '80%',
+    backgroundColor: Colors.divider,
+    marginHorizontal: 20,
   },
 });
