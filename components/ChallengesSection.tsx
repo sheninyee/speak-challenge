@@ -1,56 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { router } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
 import ProgressTimeline from '@/components/ProgressTimeline';
 import LeaderboardPreview from '@/components/LeaderboardPreview';
-
-type DayStatus = 'complete' | 'incomplete' | 'current' | 'future';
-
-interface Challenge {
-  totalDays: number;
-  type: string;
-  groupName: string;
-  days: DayStatus[];
-  missableDays: number;
-}
-
-function validateChallenge(challenge: Challenge): Challenge {
-  if (!challenge.groupName || challenge.groupName.trim().length === 0) {
-    throw new Error('Challenge group must have a name');
-  }
-  if (challenge.missableDays < 0) {
-    throw new Error('Missable days must be greater than or equal to 0');
-  }
-  return challenge;
-}
-
-const CHALLENGES: Challenge[] = [
-  validateChallenge({
-    totalDays: 7,
-    type: 'impromptu',
-    groupName: 'Morning Speakers',
-    days: ['complete', 'complete', 'complete', 'incomplete', 'complete', 'current', 'future'],
-    missableDays: 1,
-  }),
-  validateChallenge({
-    totalDays: 14,
-    type: 'persuasive',
-    groupName: 'Debate Club',
-    days: [
-      'complete', 'complete', 'complete', 'complete', 'complete', 'incomplete', 'complete',
-      'complete', 'complete', 'current', 'future', 'future', 'future', 'future',
-    ],
-    missableDays: 2,
-  }),
-  validateChallenge({
-    totalDays: 5,
-    type: 'storytelling',
-    groupName: 'Story Circle',
-    days: ['complete', 'complete', 'current', 'future', 'future'],
-    missableDays: 1,
-  }),
-];
+import { CHALLENGES, getMissedRemaining, getStreak } from '@/data/challenges';
+import type { DayStatus } from '@/data/challenges';
 
 function DayIcon({ status }: { status: DayStatus }) {
   if (status === 'complete') {
@@ -77,11 +33,6 @@ function DayIcon({ status }: { status: DayStatus }) {
   return <View style={[styles.dayCircle, styles.dayFuture]} />;
 }
 
-function getMissedRemaining(challenge: Challenge): number {
-  const missed = challenge.days.filter((d) => d === 'incomplete').length;
-  return Math.max(0, challenge.missableDays - missed);
-}
-
 export default function ChallengesSection() {
   return (
     <View style={styles.container}>
@@ -89,12 +40,21 @@ export default function ChallengesSection() {
 
       {CHALLENGES.map((challenge, index) => {
         const remaining = getMissedRemaining(challenge);
+        const streak = getStreak(challenge);
         return (
           <View key={index} style={styles.challengeBox}>
-            <Text style={styles.groupName}>{challenge.groupName}</Text>
-            <Text style={styles.challengeTitle}>
-              {challenge.totalDays} day {challenge.type} challenge
-            </Text>
+            <View style={styles.challengeHeader}>
+              <View>
+                <Text style={styles.groupName}>{challenge.groupName}</Text>
+                <Text style={styles.challengeTitle}>
+                  {challenge.totalDays} day {challenge.type} challenge
+                </Text>
+              </View>
+              <View style={styles.streakBadge}>
+                <Text style={styles.streakFire}>🔥</Text>
+                <Text style={styles.streakCount}>{streak}</Text>
+              </View>
+            </View>
 
             <View style={styles.daysRow}>
               <Text style={styles.dayLabel}>Day</Text>
@@ -121,6 +81,9 @@ export default function ChallengesSection() {
           </View>
         );
       })}
+      <Pressable style={styles.pastLink} onPress={() => router.push('/past-challenges')}>
+        <Text style={styles.pastLinkText}>View Past Challenges</Text>
+      </Pressable>
       <View style={styles.sectionDivider} />
       <ProgressTimeline />
       <View style={styles.sectionDivider} />
@@ -141,6 +104,12 @@ const styles = StyleSheet.create({
     padding: 16,
     marginTop: 16,
   },
+  challengeHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
   groupName: {
     fontSize: 12,
     fontWeight: '500',
@@ -151,7 +120,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: Colors.primaryText,
-    marginBottom: 12,
+  },
+  streakBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.tipBackground,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+    gap: 3,
+  },
+  streakFire: {
+    fontSize: 12,
+  },
+  streakCount: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.primaryText,
   },
   daysRow: {
     flexDirection: 'row',
@@ -225,6 +210,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.secondaryText,
     marginTop: 4,
+  },
+  pastLink: {
+    marginTop: 16,
+    alignItems: 'center',
+  },
+  pastLinkText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.primaryText,
+    textDecorationLine: 'underline',
   },
   sectionDivider: {
     height: 1,

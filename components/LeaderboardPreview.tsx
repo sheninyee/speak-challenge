@@ -1,35 +1,54 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { router } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
+import { LEADERBOARD } from '@/data/challenges';
 
-const LEADERS = [
-  { name: 'Sarah M.', streak: 45, initials: 'SM' },
-  { name: 'James K.', streak: 38, initials: 'JK' },
-  { name: 'Priya R.', streak: 31, initials: 'PR' },
-];
+function renderRow(user: typeof LEADERBOARD[number], rank: number, showBorder: boolean) {
+  return (
+    <View
+      key={user.name}
+      style={[
+        styles.row,
+        showBorder && styles.rowBorder,
+        user.isCurrentUser && styles.currentUserRow,
+      ]}
+    >
+      <Text style={styles.rank}>{rank}</Text>
+      <View style={[styles.avatar, user.isCurrentUser && styles.currentUserAvatar]}>
+        <Text style={[styles.avatarText, user.isCurrentUser && styles.currentUserAvatarText]}>
+          {user.initials}
+        </Text>
+      </View>
+      <Text style={[styles.name, user.isCurrentUser && styles.currentUserName]}>
+        {user.name}{user.isCurrentUser ? ' (You)' : ''}
+      </Text>
+      <Text style={styles.completed}>{user.challengesCompleted} completed</Text>
+    </View>
+  );
+}
 
 export default function LeaderboardPreview() {
+  const top5 = LEADERBOARD.slice(0, 5);
+  const currentUserIndex = LEADERBOARD.findIndex((u) => u.isCurrentUser);
+  const userInTop5 = currentUserIndex !== -1 && currentUserIndex < 5;
+
   return (
     <View style={styles.container}>
       <Text style={Typography.h3}>Leaderboard</Text>
-      {LEADERS.map((user, index) => (
-        <View
-          key={user.name}
-          style={[
-            styles.row,
-            index < LEADERS.length - 1 && styles.rowBorder,
-          ]}
-        >
-          <Text style={styles.rank}>{index + 1}</Text>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{user.initials}</Text>
+      {top5.map((user, index) => renderRow(user, index + 1, index < top5.length - 1))}
+      {!userInTop5 && currentUserIndex !== -1 && (
+        <>
+          <View style={styles.dotsContainer}>
+            <Text style={styles.dotLine}>·</Text>
+            <Text style={styles.dotLine}>·</Text>
+            <Text style={styles.dotLine}>·</Text>
           </View>
-          <Text style={styles.name}>{user.name}</Text>
-          <Text style={styles.streak}>{user.streak} days</Text>
-        </View>
-      ))}
-      <Pressable style={styles.link}>
+          {renderRow(LEADERBOARD[currentUserIndex], currentUserIndex + 1, false)}
+        </>
+      )}
+      <Pressable style={styles.link} onPress={() => router.push('/leaderboard')}>
         <Text style={styles.linkText}>View Full Leaderboard</Text>
       </Pressable>
     </View>
@@ -50,6 +69,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.divider,
   },
+  currentUserRow: {
+    backgroundColor: Colors.tipBackground,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    marginHorizontal: -8,
+  },
   rank: {
     fontSize: 16,
     fontWeight: '700',
@@ -67,10 +92,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 10,
   },
+  currentUserAvatar: {
+    backgroundColor: Colors.primaryText,
+    borderColor: Colors.primaryText,
+  },
   avatarText: {
     fontSize: 13,
     fontWeight: '600',
     color: Colors.primaryText,
+  },
+  currentUserAvatarText: {
+    color: Colors.background,
   },
   name: {
     flex: 1,
@@ -78,9 +110,23 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: Colors.primaryText,
   },
-  streak: {
+  currentUserName: {
+    fontWeight: '700',
+  },
+  completed: {
     fontSize: 13,
     color: Colors.secondaryText,
+  },
+  dotsContainer: {
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  dotLine: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: Colors.secondaryText,
+    lineHeight: 16,
+    textAlign: 'center',
   },
   link: {
     marginTop: 8,

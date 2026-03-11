@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, Animated, Easing } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
+import { getTotalChallengesCompleted, getTotalDaysActive, getTimesInTop5 } from '@/data/challenges';
 
 const ADJECTIVES = [
   'Happy', 'Brave', 'Clever', 'Gentle', 'Mighty', 'Swift', 'Calm', 'Bold',
@@ -32,12 +33,11 @@ function seededIndex(seed: string, max: number): number {
 
 const USER_ID = 'alex';
 
-// Mock stats
 const STATS = {
-  challengesCompleted: 12,
+  challengesCompleted: getTotalChallengesCompleted(),
   completionRate: 87,
-  totalDaysActive: 34,
-  timesInTop3: 5,
+  totalDaysActive: getTotalDaysActive(),
+  timesInTop5: getTimesInTop5(),
 };
 
 export default function ProfileScreen() {
@@ -151,8 +151,8 @@ export default function ProfileScreen() {
             <Text style={Typography.statLabel}>Total Days{'\n'}Active</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={Typography.statNumber}>{STATS.timesInTop3}</Text>
-            <Text style={Typography.statLabel}>Times in{'\n'}Top 3</Text>
+            <Text style={Typography.statNumber}>{STATS.timesInTop5}</Text>
+            <Text style={Typography.statLabel}>Times in{'\n'}Top 5</Text>
           </View>
         </View>
       </View>

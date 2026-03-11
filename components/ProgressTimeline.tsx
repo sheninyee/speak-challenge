@@ -2,29 +2,20 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
-
-const DAYS = [
-  { label: 'Mon', done: true },
-  { label: 'Tue', done: true },
-  { label: 'Wed', done: true },
-  { label: 'Thu', done: false },
-  { label: 'Fri', done: true },
-  { label: 'Sat', done: true },
-  { label: 'Sun', done: false },
-];
+import { WEEKLY_DAYS } from '@/data/challenges';
 
 export default function ProgressTimeline() {
   return (
     <View style={styles.container}>
       <Text style={Typography.h3}>This Week</Text>
       <View style={styles.timeline}>
-        {DAYS.map((day, index) => (
+        {WEEKLY_DAYS.map((day, index) => (
           <View key={day.label} style={styles.dayRow}>
             <View style={styles.iconColumn}>
               <View style={[styles.circle, day.done && styles.circleDone]}>
                 {day.done && <Text style={styles.checkmark}>✓</Text>}
               </View>
-              {index < DAYS.length - 1 && <View style={styles.line} />}
+              {index < WEEKLY_DAYS.length - 1 && <View style={styles.line} />}
             </View>
             <Text style={[styles.dayLabel, day.done && styles.dayLabelDone]}>
               {day.label}

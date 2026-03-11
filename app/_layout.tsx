@@ -50,6 +50,9 @@ export default function RootLayout() {
       <ThemeProvider value={LightTheme}>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="leaderboard" options={{ headerShown: false, presentation: 'card' }} />
+          <Stack.Screen name="past-challenges" options={{ headerShown: false, presentation: 'card' }} />
+          <Stack.Screen name="auth" options={{ headerShown: false, presentation: 'card' }} />
         </Stack>
       </ThemeProvider>
     </ChatProvider>

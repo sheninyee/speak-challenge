@@ -2,54 +2,47 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Typography } from '@/constants/Typography';
 import { Colors } from '@/constants/Colors';
-
-const TODOS = [
-  {
-    dayLabel: 'Day',
-    dayCurrent: 4,
-    dayTotal: 7,
-    description: '7 day impromptu speaking challenge',
-    streak: 2,
-  },
-  {
-    dayLabel: 'Day',
-    dayCurrent: 7,
-    dayTotal: 14,
-    description: '14 day persuasive speaking challenge',
-    streak: 3,
-  },
-  {
-    dayLabel: 'Day',
-    dayCurrent: 2,
-    dayTotal: 5,
-    description: '5 day storytelling challenge',
-    streak: 2,
-  },
-];
+import { CHALLENGES, getCurrentDay, getStreak, isTodayDone } from '@/data/challenges';
 
 export default function DailyChallengeCard() {
   return (
     <View style={styles.container}>
       <Text style={Typography.h2}>Today's Todo</Text>
       <View style={styles.todoList}>
-        {TODOS.map((todo, index) => (
-          <Pressable key={index} style={styles.todoBox}>
-            <View style={styles.dayBadge}>
-              <Text style={styles.dayLabel}>{todo.dayLabel}</Text>
-              <Text style={styles.dayNumber}>{todo.dayCurrent}</Text>
-            </View>
-            <View style={styles.todoContent}>
-              <Text style={styles.todoDescription}>{todo.description}</Text>
-              <Text style={styles.todoProgress}>
-                {todo.dayCurrent} of {todo.dayTotal} days
-              </Text>
-            </View>
-            <View style={styles.streakBadge}>
-              <Text style={styles.streakFire}>🔥</Text>
-              <Text style={styles.streakCount}>{todo.streak}</Text>
-            </View>
-          </Pressable>
-        ))}
+        {CHALLENGES.map((challenge, index) => {
+          const currentDay = getCurrentDay(challenge);
+          const streak = getStreak(challenge);
+          const done = isTodayDone(challenge);
+          return (
+            <Pressable key={index} style={styles.todoBox}>
+              {done && (
+                <View style={styles.doneOverlay}>
+                  <View style={styles.checkCircle}>
+                    <Text style={styles.checkMark}>✓</Text>
+                  </View>
+                </View>
+              )}
+              <View style={done ? [styles.inner, styles.dimmed] : styles.inner}>
+                <View style={styles.dayBadge}>
+                  <Text style={styles.dayLabel}>Day</Text>
+                  <Text style={styles.dayNumber}>{currentDay}</Text>
+                </View>
+                <View style={styles.todoContent}>
+                  <Text style={styles.todoDescription}>
+                    {challenge.totalDays} day {challenge.type} speaking challenge
+                  </Text>
+                  <Text style={styles.todoProgress}>
+                    {currentDay} of {challenge.totalDays} days
+                  </Text>
+                </View>
+                <View style={styles.streakBadge}>
+                  <Text style={styles.streakFire}>🔥</Text>
+                  <Text style={styles.streakCount}>{streak}</Text>
+                </View>
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -72,6 +65,36 @@ const styles = StyleSheet.create({
     borderColor: Colors.divider,
     borderRadius: 8,
     padding: 14,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  doneOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(34, 197, 94, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+  checkCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#22C55E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkMark: {
+    color: '#FFFFFF',
+    fontSize: 26,
+    fontWeight: '700',
+  },
+  inner: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dimmed: {
+    opacity: 0.35,
   },
   dayBadge: {
     alignItems: 'center',
